@@ -1,0 +1,11 @@
+{
+  "name": "salonease",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SalonEase — single-salon appointment booking app (React + Express + PostgreSQL + Prisma)",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "heroku-postbuild": "cd server && npm install --include=dev && npx prisma generate",
+    "start": "cd server && npx prisma migrate deploy && node src/server.js"
+  }
+}
