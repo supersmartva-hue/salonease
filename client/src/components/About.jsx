@@ -28,6 +28,9 @@ export default function About() {
             from the very first click. Beautiful space, honest prices, and
             stylists who remember exactly how you like it.
           </p>
+          <p>
+            From a signature haircut to a radiant bridal glow, every visit is crafted with care — premium products, gentle hands, and a little golden luxury in every detail.
+          </p>
         </div>
         <ul className="reveal d1">
           <li>
