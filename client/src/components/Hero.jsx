@@ -21,8 +21,7 @@ export default function Hero() {
           in <em>moments.</em>
         </h1>
         <p className="lead fade-up" style={{ animationDelay: '.62s' }}>
-          No phone calls. No waiting. Choose your service, your stylist and your
-          time — SalonEase confirms your appointment instantly.
+          Step into a world of soft light, silk-soft hair and glowing skin. No phone calls, no waiting — choose your service, your stylist and your perfect time, and SalonEase confirms your appointment instantly.
         </p>
         <div className="hero-cta fade-up" style={{ animationDelay: '.78s' }}>
           <a className="btn solid" href="#book">
