@@ -4,6 +4,7 @@ import { publicAppointment } from '../utils/serializers.js';
 import { addMinutes, dateStringInTz, dayBoundsUtc } from '../utils/time.js';
 import { getAvailability, getSettings } from '../services/availability.service.js';
 import { createBooking } from '../services/booking.service.js';
+import { sendBookingConfirmation } from '../services/email.service.js';
 
 const INCLUDE = { customer: true, employee: true, service: true };
 
@@ -25,7 +26,17 @@ export async function createAppointment(req, res) {
     input.customerPhone = input.customerPhone || req.user.phone;
   }
   const appointment = await createBooking(prisma, input, req.user || null);
-  res.status(201).json({ data: publicAppointment(appointment) });
+  const emailTo = input.customerEmail || req.user?.email;
+  const email = await sendBookingConfirmation({
+    to: emailTo,
+    name: appointment.customer?.name || input.customerName || 'Guest',
+    bookingCode: appointment.bookingCode,
+    serviceName: appointment.service?.name || 'Your service',
+    stylistName: appointment.employee?.displayName || 'our stylist',
+    startAt: appointment.startAt,
+    price: appointment.priceAtBooking,
+  });
+  res.status(201).json({ data: { ...publicAppointment(appointment), emailSent: email.sent } });
 }
 
 export async function myAppointments(req, res) {
