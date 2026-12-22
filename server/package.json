@@ -1,0 +1,38 @@
+{
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.24.1"
+  },
+  "description": "SalonEase backend \u2014 Express + PostgreSQL + Prisma",
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "prisma": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "src/server.js",
+  "name": "salonease-server",
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "private": true,
+  "scripts": {
+    "db:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node prisma/seed.js",
+    "db:studio": "prisma studio",
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test test/availability.test.js"
+  },
+  "version": "1.0.0",
+  "type": "module"
+}

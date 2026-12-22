@@ -1,0 +1,153 @@
+// SalonEase schema — project plan §6, plus small documented extensions:
+// Service.category / Service.imageUrl and Employee.title / rating / imageUrl
+// (so the API can feed the existing UI cards), and @unique on
+// Service.name / Employee.displayName (so the seed can upsert safely).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  email        String        @unique
+  passwordHash String
+  phone        String?
+  role         UserRole      @default(CUSTOMER)
+  employee     Employee?
+  appointments Appointment[] @relation("CustomerAppointments")
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+model Employee {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String?           @unique @db.Uuid
+  user         User?             @relation(fields: [userId], references: [id])
+  displayName  String            @unique
+  title        String?
+  rating       Float?
+  imageUrl     String?
+  phone        String?
+  bio          String?
+  isActive     Boolean           @default(true)
+  services     EmployeeService[]
+  workingHours WorkingHour[]
+  timeOff      EmployeeTimeOff[]
+  appointments Appointment[]
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+}
+
+model Service {
+  id              String            @id @default(uuid()) @db.Uuid
+  name            String            @unique
+  description     String?
+  category        String?
+  imageUrl        String?
+  price           Decimal           @db.Decimal(10, 2)
+  durationMinutes Int
+  bufferMinutes   Int               @default(0)
+  isActive        Boolean           @default(true)
+  employees       EmployeeService[]
+  appointments    Appointment[]
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
+}
+
+model EmployeeService {
+  employeeId String   @db.Uuid
+  serviceId  String   @db.Uuid
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([employeeId, serviceId])
+  @@index([serviceId])
+}
+
+model WorkingHour {
+  id         String   @id @default(uuid()) @db.Uuid
+  employeeId String   @db.Uuid
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  // 0 = Sunday ... 6 = Saturday
+  weekday    Int
+  startTime  String // "10:00", local salon time
+  endTime    String // "20:00", local salon time
+  isClosed   Boolean  @default(false)
+
+  @@index([employeeId, weekday])
+}
+
+model EmployeeTimeOff {
+  id         String   @id @default(uuid()) @db.Uuid
+  employeeId String   @db.Uuid
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startsAt   DateTime @db.Timestamptz(3)
+  endsAt     DateTime @db.Timestamptz(3)
+  reason     String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([employeeId, startsAt, endsAt])
+}
+
+model SalonBlockedPeriod {
+  id        String   @id @default(uuid()) @db.Uuid
+  startsAt  DateTime @db.Timestamptz(3)
+  endsAt    DateTime @db.Timestamptz(3)
+  reason    String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([startsAt, endsAt])
+}
+
+model Appointment {
+  id                       String            @id @default(uuid()) @db.Uuid
+  bookingCode              String            @unique
+  customerId               String            @db.Uuid
+  employeeId               String            @db.Uuid
+  serviceId                String            @db.Uuid
+  customer                 User              @relation("CustomerAppointments", fields: [customerId], references: [id])
+  employee                 Employee          @relation(fields: [employeeId], references: [id])
+  service                  Service           @relation(fields: [serviceId], references: [id])
+  startAt                  DateTime          @db.Timestamptz(3)
+  endAt                    DateTime          @db.Timestamptz(3)
+  priceAtBooking           Decimal           @db.Decimal(10, 2)
+  durationMinutesAtBooking Int
+  status                   AppointmentStatus @default(CONFIRMED)
+  customerNotes            String?
+  cancelledAt              DateTime?         @db.Timestamptz(3)
+  createdAt                DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([employeeId, startAt, endAt])
+  @@index([customerId, startAt])
+  @@index([status, startAt])
+}
+
+model SalonSettings {
+  id                      String   @id @default(uuid()) @db.Uuid
+  salonName               String
+  address                 String?
+  contactPhone            String?
+  contactEmail            String?
+  timezone                String   @default("Asia/Karachi")
+  slotIntervalMinutes     Int      @default(30)
+  cancellationCutoffHours Int      @default(4)
+  updatedAt               DateTime @updatedAt @db.Timestamptz(3)
+}
