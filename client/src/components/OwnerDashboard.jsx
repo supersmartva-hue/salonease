@@ -30,14 +30,14 @@ export default function OwnerDashboard() {
 
   const live = rows !== null;
   const displayRows = live ? rows : TODAY;
-  const kpi = live
-    ? {
-        total: rows.length,
-        confirmed: rows.filter((r) => r.confirmed).length,
-        stylists: new Set(rows.map((r) => r.stylist)).size,
-        expected: rows.filter((r) => r.confirmed).reduce((s, r) => s + r.price, 0),
-      }
-    : null;
+  const kpi = {
+    total: displayRows.length,
+    confirmed: displayRows.filter((r) => r.confirmed ?? r.status === 'Confirmed').length,
+    stylists: new Set(displayRows.map((r) => r.stylist)).size,
+    expected: displayRows
+      .filter((r) => r.confirmed ?? r.status === 'Confirmed')
+      .reduce((s, r) => s + (r.price || 0), 0),
+  };
   return (
     <section id="admin">
       <div className="sec-head reveal">
@@ -59,20 +59,20 @@ export default function OwnerDashboard() {
         </div>
         <div className="kpis">
           <div className="kpi">
-            {live ? <b>{kpi.total}</b> : <b data-count="18">0</b>}
+            <b>{kpi.total}</b>
             <span>Appointments</span>
           </div>
           <div className="kpi">
-            {live ? <b>{kpi.confirmed}</b> : <b data-count="14">0</b>}
+            <b>{kpi.confirmed}</b>
             <span>Confirmed</span>
           </div>
           <div className="kpi">
-            {live ? <b>{kpi.stylists}</b> : <b data-count="4">0</b>}
+            <b>{kpi.stylists}</b>
             <span>Stylists on floor</span>
           </div>
           <div className="kpi">
             <b>
-              Rs {live ? kpi.expected.toLocaleString('en-PK') : <span data-count="96500">0</span>}
+              Rs {kpi.expected.toLocaleString('en-PK')}
             </b>
             <span>Expected today</span>
           </div>

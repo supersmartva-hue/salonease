@@ -45,6 +45,7 @@ export default function Booking({ preset, toast }) {
   const [slot, setSlot] = useState(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [booking, setBooking] = useState(null);
@@ -159,9 +160,11 @@ export default function Booking({ preset, toast }) {
       if (name.trim().length < 3) return setError('Please enter your full name.');
       if (phone.replace(/\D/g, '').length < 10)
         return setError('Please enter a valid phone number.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+        return setError('Please enter a valid email for your confirmation.');
       const demoConfirm = () => {
         const code = 'SE-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-        setBooking({ code, name: name.trim(), phone: phone.trim() });
+        setBooking({ code, name: name.trim(), phone: phone.trim(), email: email.trim() });
         go(5);
         toast(
           <>
@@ -178,12 +181,15 @@ export default function Booking({ preset, toast }) {
           time: slot,
           customerName: name.trim(),
           customerPhone: phone.trim(),
+          customerEmail: email.trim(),
           notes: notes.trim() || undefined,
         });
         setBooking({
           code: appt.bookingCode,
           name: name.trim(),
           phone: phone.trim(),
+          email: email.trim(),
+          emailSent: appt.emailSent,
           assigned: appt.employee?.displayName,
         });
         go(5);
@@ -219,6 +225,7 @@ export default function Booking({ preset, toast }) {
       setSlot(null);
       setName('');
       setPhone('');
+      setEmail('');
       setNotes('');
       setBooking(null);
       go(1);
@@ -380,7 +387,7 @@ export default function Booking({ preset, toast }) {
           {step === 4 && (
             <div className="pane" key="s4">
               <h4>Your details</h4>
-              <p className="sub">We will send your confirmation to this number.</p>
+              <p className="sub">We will email your booking confirmation to you.</p>
               <div className="field">
                 <label>Full name</label>
                 <input
@@ -397,6 +404,16 @@ export default function Booking({ preset, toast }) {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="03xx xxxxxxx"
                   autoComplete="tel"
+                />
+              </div>
+              <div className="field">
+                <label>Email for confirmation</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
                 />
               </div>
               <div className="field">
@@ -427,7 +444,7 @@ export default function Booking({ preset, toast }) {
                   <br />
                   {date && fmtDate(date)} at {slot} · {service && rs(service.price)}
                   <br />
-                  Confirmation sent to {booking.phone}. Please arrive 5 minutes early.
+                  {booking.emailSent ? `Confirmation email sent to ${booking.email}.` : `Confirmation will be emailed to ${booking.email}.`} Please arrive 5 minutes early.
                 </p>
                 <p style={{ marginTop: 14, fontSize: 14 }}>
                   Need to change plans? You can cancel free of charge up to 4 hours
