@@ -29,12 +29,12 @@ export const REVIEWS = [
 
 // Owner dashboard preview rows (later: GET /api/admin/appointments/today)
 export const TODAY = [
-  { time: '09:00', customer: 'Ayesha K.', service: 'Glow Facial', stylist: 'Sara', status: 'Confirmed', tone: 'ok' },
-  { time: '10:30', customer: 'Sarah A.', service: 'Party Makeup', stylist: 'Noor', status: 'Confirmed', tone: 'ok' },
-  { time: '12:00', customer: 'Maria A.', service: 'Signature Haircut', stylist: 'Mina', status: 'Confirmed', tone: 'ok' },
-  { time: '13:30', customer: 'Hina M.', service: 'Gel Manicure', stylist: 'Hira', status: 'Arriving', tone: 'wait' },
-  { time: '15:00', customer: 'Dua F.', service: 'Balayage & Colour', stylist: 'Mina', status: 'Confirmed', tone: 'ok' },
-  { time: '17:30', customer: 'Iqra N.', service: 'Spa Pedicure', stylist: 'Sara', status: 'Confirmed', tone: 'ok' },
+  { time: '09:00', customer: 'Ayesha K.', price: 4500, service: 'Glow Facial', stylist: 'Sara', status: 'Confirmed', tone: 'ok' },
+  { time: '10:30', customer: 'Sarah A.', price: 8000, service: 'Party Makeup', stylist: 'Noor', status: 'Confirmed', tone: 'ok' },
+  { time: '12:00', customer: 'Maria A.', price: 2500, service: 'Signature Haircut', stylist: 'Mina', status: 'Confirmed', tone: 'ok' },
+  { time: '13:30', customer: 'Hina M.', price: 3000, service: 'Gel Manicure', stylist: 'Hira', status: 'Arriving', tone: 'wait' },
+  { time: '15:00', customer: 'Dua F.', price: 12000, service: 'Balayage & Colour', stylist: 'Mina', status: 'Confirmed', tone: 'ok' },
+  { time: '17:30', customer: 'Iqra N.', price: 3500, service: 'Spa Pedicure', stylist: 'Sara', status: 'Confirmed', tone: 'ok' },
 ];
 
 export const rs = (n) => 'Rs ' + n.toLocaleString('en-PK');
