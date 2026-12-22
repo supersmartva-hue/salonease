@@ -8,7 +8,7 @@ export default function Cta() {
         <p>
           Open Monday to Saturday, 10am – 8pm · Gulberg III, Lahore
           <br />
-          Walk-ins welcome — bookings loved.
+          Walk-ins welcome — bookings loved. Come as you are, leave glowing.
         </p>
         <a className="btn solid" href="#book">
           Reserve Your Time →
