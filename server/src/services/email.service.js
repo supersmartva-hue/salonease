@@ -32,6 +32,20 @@ export async function sendBookingConfirmation({ to, name, bookingCode, serviceNa
       <p style="font-style:italic;color:#c6a15b">Come as you are, leave glowing.</p>
     </div>`;
 
+
+  // 0) Mailjet — delivers to any customer with a verified single sender.
+  if (process.env.MAILJET_API_KEY && process.env.MAILJET_SECRET_KEY && process.env.MAILJET_SENDER_EMAIL) {
+    try {
+      const auth = Buffer.from(`${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`).toString('base64');
+      const res = await fetch('https://api.mailjet.com/v3.1/send', {
+        method: 'POST',
+        headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ Messages: [{ From: { Email: process.env.MAILJET_SENDER_EMAIL, Name: 'SalonEase' }, To: [{ Email: to, Name: name }], Subject: subject, HTMLPart: html }] }),
+      });
+      if (res.ok) return { sent: true, provider: 'mailjet' };
+    } catch { /* fall through */ }
+  }
+
   // 1) Brevo — delivers to any customer email with a verified sender.
   if (process.env.BREVO_API_KEY && process.env.BREVO_SENDER_EMAIL) {
     try {
